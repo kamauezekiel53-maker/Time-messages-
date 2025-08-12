@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Daily Greeting</title>
+  <title>Daily Greeting by Ezekiel Kamau</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
     body {
@@ -17,8 +17,7 @@
       font-size: 2em;
       margin-bottom: 10px;
     }
-    input, button {
-      padding: 10px;
+    input, button: 10px;
       font-size: 16px;
       margin: 10px;
       border-radius: 5px;
@@ -65,13 +64,17 @@
       0% { transform: translateY(0) rotate(45deg); opacity: 1; }
       100% { transform: translateY(-600px) rotate(45deg); opacity: 0; }
     }
+    footer {
+      margin-top: 50px;
+      font-size: 14px;
+      color: #555;
+    }
   </style>
 </head>
 <body>
   <h1>🌞 Daily Greeting</h1>
   <input type="text" id="nameInput" placeholder="Enter your name">
-  <button onclick="showGreeting()">Start</button>
-  <button onclick="toggleMusic()">🎵 Music</button>
+  <button onclick="generateLink()">Create Greeting Link</button>
   <div class="message" id="messageBox"></div>
   <button onclick="shareGreeting()">📤 Share on WhatsApp</button>
 
@@ -80,6 +83,8 @@
   </audio>
 
   <div class="hearts" id="heartsContainer"></div>
+
+  <footer>Made with ❤️ by Ezekiel Kamau</footer>
 
   <script>
     const loveQuotes = [
@@ -98,15 +103,16 @@
       "Every day is a new beginning."
     ];
 
-    function showGreeting() {
-      const name = document.getElementById('nameInput').value || "Friend";
+    function getGreetingTime() {
       const hour = new Date().getHours();
-      let greeting = "Hello";
+      if (hour >= 5 && hour < 12) return "Good morning";
+      if (hour >= 12 && hour < 15) return "Good afternoon";
+      if (hour >= 17 && hour < 21) return "Good evening";
+      return "Hello";
+    }
 
-      if (hour >= 5 && hour < 12) greeting = "Good morning";
-      else if (hour >= 12 && hour < 15) greeting = "Good afternoon";
-      else if (hour >= 17 && hour < 21) greeting = "Good evening";
-
+    function showGreeting(name) {
+      const greeting = getGreetingTime();
       const love = loveQuotes[Math.floor(Math.random() * loveQuotes.length)];
       const motivation = motivationQuotes[Math.floor(Math.random() * motivationQuotes.length)];
 
@@ -115,8 +121,26 @@
         <p>💖 Love Quote: ${love}</p>
         <p>💡 Motivation: ${motivation}</p>
       `;
-
       createHearts();
+      document.getElementById('bgMusic').play();
+    }
+
+    function generateLink() {
+      const name = document.getElementById('nameInput').value.trim();
+      if (!name) return alert("Please enter your name");
+      const url = `${window.location.origin}${window.location.pathname}?name=${encodeURIComponent(name)}`;
+      document.getElementById('messageBox').innerHTML = `
+        <p>Share this link with your friend:</p>
+        <p><a href="${url}" target="_blank">${url}</a></p>
+      `;
+    }
+
+    function shareGreeting() {
+      const name = new URLSearchParams(window.location.search).get("name") || "Friend";
+      const text = `${getGreetingTime()}, ${name}! 💖 ${loveQuotes[0]} 💡 ${motivationQuotes[0]}`;
+      const url = `${window.location.origin}${window.location.pathname}?name=${encodeURIComponent(name)}`;
+      const fullMessage = `${text}\n${url}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(fullMessage)}`, '_blank');
     }
 
     function createHearts() {
@@ -132,20 +156,14 @@
       }
     }
 
-    function toggleMusic() {
-      const music = document.getElementById('bgMusic');
-      if (music.paused) {
-        music.play();
-      } else {
-        music.pause();
+    // Auto-greet if name is in URL
+    window.onload = () => {
+      const params = new URLSearchParams(window.location.search);
+      const name = params.get("name");
+      if (name) {
+        showGreeting(name);
       }
-    }
-
-    function shareGreeting() {
-      const text = document.getElementById('messageBox').innerText;
-      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-      window.open(url, '_blank');
-    }
+    };
   </script>
 </body>
-  </html>
+</html>
