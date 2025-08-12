@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Daily Greeting</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      text-align: center;
+      padding: 30px;
+      background: radial-gradient(circle, #ffe6f0, #d0e6ff);
+      color: #333;
+      overflow: hidden;
+    }
+    h1 {
+      font-size: 2em;
+      margin-bottom: 10px;
+    }
+    input, button {
+      padding: 10px;
+      font-size: 16px;
+      margin: 10px;
+      border-radius: 5px;
+      border: none;
+    }
+    .message {
+      margin-top: 30px;
+      font-size: 18px;
+    }
+    .hearts {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .heart {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: red;
+      transform: rotate(45deg);
+      animation: float 6s infinite;
+    }
+    .heart::before, .heart::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: red;
+      border-radius: 50%;
+    }
+    .heart::before {
+      top: -10px;
+      left: 0;
+    }
+    .heart::after {
+      left: -10px;
+      top: 0;
+    }
+    @keyframes float {
+      0% { transform: translateY(0) rotate(45deg); opacity: 1; }
+      100% { transform: translateY(-600px) rotate(45deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <h1>🌞 Daily Greeting</h1>
+  <input type="text" id="nameInput" placeholder="Enter your name">
+  <button onclick="showGreeting()">Start</button>
+  <button onclick="toggleMusic()">🎵 Music</button>
+  <div class="message" id="messageBox"></div>
+  <button onclick="shareGreeting()">📤 Share on WhatsApp</button>
+
+  <audio id="bgMusic" loop>
+    <source src="https://www.bensound.com/bensound-music/bensound-love.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="hearts" id="heartsContainer"></div>
+
+  <script>
+    const loveQuotes = [
+      "You are the sunshine that lights up my day.",
+      "You make my heart smile.",
+      "In your smile, I see something more beautiful than stars.",
+      "Every moment with you is a treasure.",
+      "Love is the bridge between two hearts."
+    ];
+
+    const motivationQuotes = [
+      "Believe you can and you're halfway there.",
+      "You are capable of amazing things.",
+      "Push yourself, because no one else will.",
+      "Success is not final, failure is not fatal.",
+      "Every day is a new beginning."
+    ];
+
+    function showGreeting() {
+      const name = document.getElementById('nameInput').value || "Friend";
+      const hour = new Date().getHours();
+      let greeting = "Hello";
+
+      if (hour >= 5 && hour < 12) greeting = "Good morning";
+      else if (hour >= 12 && hour < 15) greeting = "Good afternoon";
+      else if (hour >= 17 && hour < 21) greeting = "Good evening";
+
+      const love = loveQuotes[Math.floor(Math.random() * loveQuotes.length)];
+      const motivation = motivationQuotes[Math.floor(Math.random() * motivationQuotes.length)];
+
+      document.getElementById('messageBox').innerHTML = `
+        <p>${greeting}, ${name}! 🌞</p>
+        <p>💖 Love Quote: ${love}</p>
+        <p>💡 Motivation: ${motivation}</p>
+      `;
+
+      createHearts();
+    }
+
+    function createHearts() {
+      const container = document.getElementById('heartsContainer');
+      container.innerHTML = '';
+      for (let i = 0; i < 20; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.style.left = Math.random() * window.innerWidth + 'px';
+        heart.style.top = Math.random() * window.innerHeight + 'px';
+        heart.style.animationDuration = (3 + Math.random() * 3) + 's';
+        container.appendChild(heart);
+      }
+    }
+
+    function toggleMusic() {
+      const music = document.getElementById('bgMusic');
+      if (music.paused) {
+        music.play();
+      } else {
+        music.pause();
+      }
+    }
+
+    function shareGreeting() {
+      const text = document.getElementById('messageBox').innerText;
+      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank');
+    }
+  </script>
+</body>
+  </html>
